@@ -181,7 +181,7 @@ let bx=0;box.onpointerdown=e=>bx=e.clientX;box.onpointerup=e=>{const d=e.clientX
 
 /* ---------- bahasa ---------- */
 const words=()=>{document.documentElement.lang=tr('en','id');$$('[data-id]').forEach(e=>{e.dataset.en??=e.textContent;e.textContent=L?e.dataset.id:e.dataset.en});$$('#lang button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===L));
- drawPhoto();filmInfo();go.setAttribute('aria-label',tr('Play with sound','Putar dengan suara'));screenBtn.setAttribute('aria-label',tr('Play with sound','Putar dengan suara'));
+ drawPhoto();filmInfo();$('#up').setAttribute('aria-label',tr('Back to top','Kembali ke atas'));go.setAttribute('aria-label',tr('Play with sound','Putar dengan suara'));screenBtn.setAttribute('aria-label',tr('Play with sound','Putar dengan suara'));
  $('#shootinfo').innerHTML=`<div><h3>${SHOOT.t}</h3><p>${T(SHOOT.s)}</p></div>${facts(SHOOT.m)}`;
  $('#editlist').innerHTML=EDIT.map((v,i)=>`<li><a href="#/${v.id}" data-i="${i}"><b>${teal(T(v.t))}</b><span>${T(v.at)}</span></a></li>`).join('');const k=Math.max(ed,0);ed=-1;edit(k);
  $('#posters').innerHTML=DESIGN.map(d=>`<a href="#/${d.id}">${pic(d.img)}<b>${T(d.t)}</b><span>${tr('Film poster','Poster film')}</span></a>`).join('');$$('#posters a').forEach(a=>tilt(a,12));moods();
@@ -190,3 +190,7 @@ $('#lang').onclick=e=>{const b=e.target.closest('button');if(!b||+b.dataset.l===
 try{L=+localStorage.lang||0}catch(e){}
 paint();words();setMark(0,1,true);addEventListener('resize',()=>{paint();grow()});
 const navs=$$('#top nav a:not(.homelink)'),spy=()=>{const y=innerHeight*.45,c=$('#contact').getBoundingClientRect().top<y?'contact':$('#about').getBoundingClientRect().top<y?'about':$('#work').getBoundingClientRect().top<y?'work':'';navs.forEach(a=>a.classList.toggle('on',!cur&&a.hash==='#'+c))};addEventListener('scroll',()=>requestAnimationFrame(spy),{passive:true});
+
+/* ---------- kembali ke atas: baru muncul setelah lewat sekitar satu layar ---------- */
+const up=$('#up'),lift=()=>{const on=scrollY>innerHeight*1.1;up.classList.toggle('on',on);up.inert=!on};addEventListener('scroll',lift,{passive:true});addEventListener('resize',lift);
+up.onclick=()=>{scrollTo({top:0});(cur?$('#page'):$('#top .logo')).focus({preventScroll:true})};lift();
