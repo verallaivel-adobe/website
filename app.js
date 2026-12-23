@@ -27,20 +27,25 @@ const wake=()=>{if(heroOn&&!calm&&!document.hidden&&clips[cut].paused)start(clip
  Promise.race([Promise.all([document.fonts.ready,new Promise(r=>{clips[0].oncanplay=clips[0].onerror=r})]),new Promise(r=>setTimeout(r,min+2500))]).then(()=>ready=true);
  const id=setInterval(()=>{const t=performance.now()-t0;n=ready&&t>=min?100:Math.min(99,Math.max(n,t/min*99));$('#count').textContent=Math.floor(n);$('#bar').style.transform=`scaleX(${n/100})`;
   const k=first&&!calm?Math.min(say.length-1,Math.floor(t/min*say.length)):say.length-1;if(k!==w){w=k;$('#say').innerHTML=`<span>${say[k]}</span>`}
-  if(n===100){clearInterval(id);try{sessionStorage.seen=1}catch(e){}setTimeout(()=>{document.body.classList.remove('loading');showClip(0);route(true)},first?420:0)}},30)})();
+  if(n===100){clearInterval(id);try{sessionStorage.seen=1}catch(e){}setTimeout(()=>{document.body.classList.remove('loading');showClip(0);route(true);soon()},first?420:0)}},30)})();
 
 /* klik di pembuka: foto muncul di mana saja, menyingkir sendiri kalau akan menutupi tulisan */
 const roll=['studio-01','comp-01','den-01','leica-01','cecil-02','grad-01','elaine-07','studio-02','comp-04','den-08','leica-02','cecil-03','grad-07','elaine-03','studio-05','comp-02','den-04'];let shot=0;
+/* foto berikutnya diunduh lebih dulu, dan bingkai baru muncul kalau fotonya sudah siap */
+const album={},ready=k=>album[k]||(album[k]=(()=>{const m=new Image(...size[k]),o={m,ok:false};m.alt='';m.src=`img/${k}-s.jpg`;o.wait=m.decode().then(()=>o.ok=true,()=>{delete album[k]});return o})());
+const soon=()=>{for(let i=0;i<6;i++)ready(roll[(shot+i)%roll.length])};
+const next=()=>{const n=roll.length,s=shot%n;for(let i=0;i<n;i++){const j=(s+i)%n,o=album[roll[j]];if(o&&o.ok&&!o.m.isConnected){[roll[s],roll[j]]=[roll[j],roll[s]];break}}shot++;return roll[s]};addEventListener("load",soon);
 $('#home').addEventListener('click',e=>{if(e.target.closest('a,button'))return;
- const R=$('#home').getBoundingClientRect(),k=roll[shot++%roll.length],[iw,ih]=size[k],area=Math.min(190,R.width*.34),w=area*Math.sqrt(iw/ih)+16,h=(w-16)*ih/iw+34,a=shot*37%15-7,c=Math.cos(a/57.3),s=Math.abs(Math.sin(a/57.3)),bw=(w*c+h*s)/2+6,bh=(h*c+w*s)/2+6;
+ const R=$('#home').getBoundingClientRect(),k=next(),o=ready(k),[iw,ih]=size[k],area=Math.min(190,R.width*.34),w=area*Math.sqrt(iw/ih)+16,h=(w-16)*ih/iw+34,a=shot*37%15-7,c=Math.cos(a/57.3),s=Math.abs(Math.sin(a/57.3)),bw=(w*c+h*s)/2+6,bh=(h*c+w*s)/2+6;
  const hit=$$('#name>*').map(n=>{const r=n.getBoundingClientRect();return[r.left-R.left-10,r.top-R.top-6,r.right-R.left+10,r.bottom-R.top+6]});
  const ok=(x,y)=>x>=bw&&x<=R.width-bw&&y>=64+bh&&y<=R.height-bh&&!hit.some(b=>x+bw>b[0]&&x-bw<b[2]&&y+bh>b[1]&&y-bh<b[3]);
  const x0=e.clientX-R.left,y0=e.clientY-R.top;let at=null;
  for(let r=0;r<R.width+R.height&&!at;r+=10)for(let i=0;i<(r?20:1);i++){const x=x0+r*Math.cos(i*.314),y=y0+r*Math.sin(i*.314);if(ok(x,y)){at=[x,y];break}}
- const f=document.createElement('i');f.className='flash';f.onanimationend=()=>f.remove();$('#home').append(f);if(!at)return;
- const p=document.createElement('a'),id=k.split('-')[0];p.className='print';p.href='#/'+id;p.style.cssText=`left:${at[0]-w/2}px;top:${at[1]-h/2}px;width:${w}px;--a:${a}deg`;p.innerHTML=pic(k,'-s');p.setAttribute('aria-label',T(PHOTO.find(q=>q.id===id).t));$('#prints').append(p);
+ const f=document.createElement('i');f.className='flash';f.onanimationend=()=>f.remove();$('#home').append(f);soon();if(!at)return;
+ const p=document.createElement('a'),id=k.split('-')[0];p.className='print';p.href='#/'+id;p.style.cssText=`left:${at[0]-w/2}px;top:${at[1]-h/2}px;width:${w}px;--a:${a}deg`;p.setAttribute('aria-label',T(PHOTO.find(q=>q.id===id).t));
+ o.wait.then(()=>{if(!o.ok||cur)return;p.append(o.m);$('#prints').append(p);
  const bye=()=>{if(p.matches(':hover')){setTimeout(bye,800);return}p.classList.add('gone');setTimeout(()=>p.remove(),1000)};setTimeout(bye,6000);
- const all=$$('.print');if(all.length>6)all[0].remove()});
+ const all=$$('.print');if(all.length>6)all[0].remove()})});
 addEventListener('pointerdown',e=>{if(calm||e.target.closest('input,select,textarea,video,iframe'))return;const t=document.createElement('i');t.className='tap';t.style.cssText=`left:${e.clientX}px;top:${e.clientY}px`;t.onanimationend=()=>t.remove();document.body.append(t)});
 
 /* ---------- pilihan kategori ---------- */
