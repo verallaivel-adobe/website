@@ -10,7 +10,7 @@
 <link rel="icon" href="favicon.ico?v=2" sizes="48x48"><link rel="icon" href="icon.svg?v=2" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body class="loading">
 <div id="load" role="status" aria-label="Loading"><p id="say" aria-hidden="true"><span>Hello</span></p><b id="count" aria-hidden="true">0</b><i id="bar"></i></div>
@@ -74,12 +74,10 @@
   <div id="posters"></div>
 </section>
 
-<section id="together" class="wrap"><h2 data-id="Bekerja sama dengan">In collaboration with</h2><ul id="names2"></ul></section>
-
 <section id="about" class="wrap">
+  <h2 data-id="Tentang Aivel">About Aivel</h2>
   <div id="face"><img src="img/about-01.jpg" width="1266" height="1900" alt="Aivel Verall launching a drone by hand" loading="lazy"><img class="col" src="img/about-01.jpg" alt="" aria-hidden="true" loading="lazy"></div>
   <div class="bio">
-    <h2 data-id="Tentang Aivel">About Aivel</h2>
     <p class="lead" data-id="Halo! Saya Aivel Verall, siswa UPH College yang memiliki ketertarikan dalam bidang fotografi, videografi, video editing, dan desain visual.">Hello! I'm Aivel Verall, a UPH College student with an interest in photography, videography, video editing and visual design.</p>
     <p data-id="Bagi saya, karya visual bukan sekadar tentang menghasilkan gambar yang menarik, tetapi juga tentang menyampaikan cerita, membangun suasana, dan menghadirkan emosi melalui setiap detailnya. Ketertarikan inilah yang mendorong saya untuk terus mengeksplorasi ide, mengembangkan kreativitas, dan mempelajari hal-hal baru dalam dunia visual.">For me, visual work is not only about creating an attractive image. It is also about telling a story, building an atmosphere and bringing out emotion through every detail. This is what drives me to keep exploring ideas, developing my creativity and learning new things in the visual world.</p>
     <p data-id="Selama menempuh pendidikan di UPH College, saya aktif terlibat dalam berbagai kegiatan organisasi dan kepanitiaan. Saya merupakan bagian dari tim EduTech yang telah berkontribusi dalam lebih dari sepuluh acara sekolah, menjabat sebagai Vice President Student Council, serta mengikuti berbagai kompetisi yang beberapa di antaranya berhasil meraih penghargaan. Pengalaman tersebut membantu saya mengembangkan kemampuan komunikasi, kepemimpinan, kerja sama tim, dan manajemen project.">During my time at UPH College, I have been actively involved in student organizations and event committees. I am part of the EduTech team, which has contributed to more than ten school events, I serve as Vice President of the Student Council, and I have taken part in various competitions, several of which earned awards. These experiences have helped me develop my communication, leadership, teamwork and project management skills.</p>
@@ -89,9 +87,12 @@
 </section>
 <section id="cv" class="wrap"></section>
 
+<section id="together" class="wrap"><h2 data-id="Bekerja sama dengan">In collaboration with</h2><ul id="names2"></ul></section>
+
 <section id="contact" class="wrap full">
   <h2 data-id="Kerja bersama Aivel">Work with Aivel</h2>
   <form id="ask"></form>
+  <div id="cal" role="dialog" hidden></div>
   <ul id="links">
    <li><a href="https://www.instagram.com/aivelverall_" target="_blank" rel="noopener" aria-label="Instagram aivelverall_"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle class="dot" cx="17.2" cy="6.8" r="1.1"/></svg>aivelverall_</a></li>
    <li><a href="https://www.tiktok.com/@aivelv" target="_blank" rel="noopener" aria-label="TikTok aivelv"><svg viewBox="0 0 24 24"><path class="dot" d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.6 2.6 0 0 1-2.59 2.5 2.6 2.6 0 0 1-2.6-2.6c0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg>aivelv</a></li>
@@ -107,5 +108,5 @@
 <button id="up" type="button" aria-label="Back to top" inert><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.500 11.500L12 5l6.500 6.500"/></svg></button>
 <dialog id="box" aria-label="Photo"><img alt=""><p></p><button class="pv" aria-label="Previous">←</button><button class="nx" aria-label="Next">→</button><button class="cl" aria-label="Close">×</button></dialog>
 <dialog id="cinema" aria-label="Player"><div></div><button class="cl" aria-label="Close">×</button></dialog>
-<script src="data.js?v=4"></script><script src="app.js?v=6"></script>
+<script src="data.js?v=4"></script><script src="app.js?v=9"></script>
 </body></html>
