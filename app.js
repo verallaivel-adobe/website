@@ -157,7 +157,18 @@ const fit=()=>{['fn','fe'].forEach(k=>{const e=$('#'+k);e.style.width=Math.max(e
 let ti=0,tc=0;setInterval(()=>{const f=$('#fm');if(!f||f.value||document.activeElement===f){if(f)f.placeholder='';return}const s=IDEAS[L][ti%3];if(calm){f.placeholder=s;return}tc++;if(tc>s.length+34){tc=0;ti++}f.placeholder=s.slice(0,tc)+(tc<s.length?'|':'')},55);
 $('#ask').onsubmit=e=>{e.preventDefault();if($('#fd').value&&day($('#fd').value)<besok()){dateText();return openCal()}const v=s=>$(s).value.trim(),d=v('#fd')?nice(v('#fd')):'',ev=v('#fe');
  const plan=ev||d?tr(` I'm planning ${ev||'something'}${d?` around ${d}`:''} and I'd love to have you on board.`,` Aku sedang merencanakan ${ev||'sesuatu'}${d?` sekitar tanggal ${d}`:''} dan ingin mengajak kamu bekerja sama.`):'';
- const m=tr(`Hi Aivel, my name is ${v('#fn')} and I'm interested in your ${v('#fw')} work.`,`Halo Aivel, namaku ${v('#fn')} dan aku tertarik dengan karya ${v('#fw')} kamu.`)+plan+(v('#fm')?'\n\n'+v('#fm'):'');window.open('https://wa.me/6287789517625?text='+encodeURIComponent(m),'_blank','noopener')};
+ const m=tr(`Hi Aivel, my name is ${v('#fn')} and I'm interested in your ${v('#fw')} work.`,`Halo Aivel, namaku ${v('#fn')} dan aku tertarik dengan karya ${v('#fw')} kamu.`)+plan+(v('#fm')?'\n\n'+v('#fm'):'');window.open('https://wa.me/6287789517625?text='+encodeURIComponent(m),'_blank','noopener');note('Kirim form WhatsApp: '+CRAFT[$('#fw').selectedIndex][1])};
+
+/* ---------- statistik (Umami, tanpa cookie). Nama dan pesan dari form tidak pernah dikirim ---------- */
+const later=[],told=new Set,send=f=>{if(window.umami)f();else if(later.length<40)later.push(f)},note=n=>send(()=>umami.track(n)),once=n=>{if(!told.has(n)){told.add(n);note(n)}};
+addEventListener('load',()=>later.splice(0).forEach(send));
+let viewed=0;const view=p=>{const first=!viewed++,url=(p?`/${p.type}/${p.id}`:'/')+(first?location.search:''),title=p?[].concat(p.t)[0]:'Homepage';send(()=>umami.track(x=>({...x,url,title,referrer:first?x.referrer:''})))};
+[['photo','Fotografi'],['video','Videografi'],['edit','Video Editing'],['film','Film Pendek'],['design','Desain'],['about','Tentang'],['cv','CV'],['contact','Kontak']].forEach(([id,n])=>{let t;seen($('#'+id),on=>{clearTimeout(t);if(on)t=setTimeout(()=>once('Lihat bagian: '+n),2000)},{rootMargin:'-49% 0px -49% 0px'})});
+let secs=0;const marks={15:'15 detik',30:'30 detik',60:'1 menit',120:'2 menit',300:'5 menit',600:'10 menit'};setInterval(()=>{if(!document.hidden&&marks[++secs])note('Bertahan '+marks[secs])},1000);
+document.addEventListener('play',e=>{const v=e.target;if(v.controls){const x=[SHOOT,...EDIT].find(x=>v.src.endsWith(`/${x.id}.mp4`));x&&once('Putar video: '+[].concat(x.t)[0])}},true);
+document.addEventListener('click',e=>{const a=e.target.closest('#links a');if(a)note('Klik kontak: '+(/instagram/.test(a.href)?'Instagram':/tiktok/.test(a.href)?'TikTok':/wa\.me/.test(a.href)?'WhatsApp':'Email'))});
+/* buka aivelverall.com/?saya supaya kunjungan pemilik tidak ikut dihitung; ?saya=0 untuk membatalkan */
+const own=new URLSearchParams(location.search).get('saya');if(own!==null)try{if(own==='0')localStorage.removeItem('umami.disabled');else localStorage.setItem('umami.disabled','1');alert(own==='0'?'Kunjungan dari perangkat ini dihitung lagi di statistik.':'Kunjungan dari perangkat ini tidak dihitung di statistik.')}catch(e){}
 
 /* ---------- halaman project ---------- */
 const ALL=[...PHOTO.map(p=>({...p,type:'photo'})),...EDIT.map(p=>({...p,type:'edit'})),...FILM.map(p=>({...p,type:'film'})),...DESIGN.map(p=>({...p,type:'design'}))];let cur=null;
@@ -180,9 +191,10 @@ let depth=0,spot=null,leaving=false;
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#/"]');if(a&&!cur)spot=scrollY},true);
 const route=first=>{leaving=false;const m=location.hash.match(/^#\/([\w-]+)$/),p=m&&ALL.find(x=>x.id===m[1]),st=history.state;
  const fresh=!st||st.d===undefined;depth=fresh?(p&&first!==true?depth+1:0):st.d;if(fresh)try{history.replaceState({d:depth},'')}catch(e){}
- const act=()=>{stopAll();if(p){cur=p;$('#site').hidden=true;$('#page').hidden=false;drawPage();scrollTo({top:0,behavior:'instant'});$('#page').focus({preventScroll:true})}
+ const act=()=>{stopAll();const from=cur;if(p){cur=p;$('#site').hidden=true;$('#page').hidden=false;drawPage();scrollTo({top:0,behavior:'instant'});$('#page').focus({preventScroll:true})}
   else{const was=cur,id=location.hash.slice(1),t=id&&document.getElementById(id);cur=null;$('#page').hidden=true;$('#page').innerHTML='';$('#site').hidden=false;document.title='Aivel Verall | Creative Visual Media';
    if(was||first===true){const y=!fresh&&spot!==null&&was?spot:t?t.offsetTop:0;scrollTo({top:y,behavior:'instant'})}else if(!fresh&&t)t.scrollIntoView()}
+  if(first===true||p||from)view(p);
   $('#back').hidden=!p;document.body.classList.toggle('inpage',!!p);grow()};
  if(first===true||calm||(!p&&!cur))return act();const s=$('#shut');s.classList.remove('go');void s.offsetWidth;s.classList.add('go');setTimeout(act,280)};
 const stopAll=()=>{$$('#site video').forEach(v=>clips.includes(v)||v.pause());if(cinema.open)cinema.close();if(box.open)box.close()};
@@ -202,7 +214,7 @@ const words=()=>{document.documentElement.lang=tr('en','id');$$('[data-id]').for
  $('#editlist').innerHTML=EDIT.map((v,i)=>`<li><a href="#/${v.id}" data-i="${i}"><b>${teal(T(v.t))}</b><span>${T(v.at)}</span></a></li>`).join('');const k=Math.max(ed,0);ed=-1;edit(k);
  $('#posters').innerHTML=DESIGN.map(d=>`<a href="#/${d.id}">${pic(d.img)}<b>${T(d.t)}</b><span>${tr('Film poster','Poster film')}</span></a>`).join('');$$('#posters a').forEach(a=>tilt(a,12));moods();
  $('#names2').innerHTML=TOGETHER.map(c=>`<li>${c}</li>`).join('');cv();form();if(cur)drawPage()};
-$('#lang').onclick=e=>{const b=e.target.closest('button');if(!b||+b.dataset.l===L)return;L=+b.dataset.l;words();try{localStorage.lang=L}catch(e){}};
+$('#lang').onclick=e=>{const b=e.target.closest('button');if(!b||+b.dataset.l===L)return;L=+b.dataset.l;words();note('Ganti bahasa: '+(L?'Indonesia':'Inggris'));try{localStorage.lang=L}catch(e){}};
 try{L=+localStorage.lang||0}catch(e){}
 paint();words();setMark(0,1,true);addEventListener('resize',()=>{paint();grow()});
 const navs=$$('#top nav a:not(.homelink)'),spy=()=>{const y=innerHeight*.45,c=$('#contact').getBoundingClientRect().top<y?'contact':$('#about').getBoundingClientRect().top<y?'about':$('#work').getBoundingClientRect().top<y?'work':'';navs.forEach(a=>a.classList.toggle('on',!cur&&a.hash==='#'+c))};addEventListener('scroll',()=>requestAnimationFrame(spy),{passive:true});
