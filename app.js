@@ -24,7 +24,7 @@ clips.forEach((v,i)=>{v.ontimeupdate=()=>{if(i===cut&&v.duration&&v.currentTime>
 seen(reel,on=>{heroOn=on;on&&!calm?start(clips[cut]):clips[cut].pause()});
 /* kalau browser menahan video pembuka, coba lagi saat tab dibuka atau disentuh */
 const wake=()=>{if(heroOn&&!calm&&!document.hidden&&clips[cut].paused)start(clips[cut])};['pointerdown','touchend','keydown','pageshow'].forEach(t=>addEventListener(t,wake,{passive:true}));document.addEventListener('visibilitychange',wake);
-(()=>{const say=['Hello','Creative','Photographer','Videographer','Editor','Designer','Aivel Verall'];let n=0,w=0,ready=false;let first=true;try{first=!sessionStorage.seen}catch(e){}
+(()=>{const say=['Hello','Creative','Photographer','Videographer','Video Editor','Designer','Aivel Verall'];let n=0,w=0,ready=false;let first=true;try{first=!sessionStorage.seen}catch(e){}
  const t0=performance.now(),min=calm?600:first?4600:300;
  Promise.race([Promise.all([document.fonts.ready,new Promise(r=>{clips[0].oncanplay=clips[0].onerror=r})]),new Promise(r=>setTimeout(r,min+2500))]).then(()=>ready=true);
  const id=setInterval(()=>{const t=performance.now()-t0;n=ready&&t>=min?100:Math.min(99,Math.max(n,t/min*99));$('#count').textContent=Math.floor(n);$('#bar').style.transform=`scaleX(${n/100})`;
