@@ -12,6 +12,8 @@ const gold=(a,at)=>`<p class="gold">${a.map(x=>`<b>${T(x)}</b>`).join('')}${at?`
 const teal=s=>String(s).replace('UPH College Challenge 2027','<span class="teal">$&</span>');
 const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.600l11-6.800z"/></svg>';
 const start=v=>{const p=v.play();p&&p.catch(()=>{})};
+/* gerakan kecil sekali jalan; diam kalau pengunjung meminta gerakan dikurangi */
+const nudge=(el,k,ms=450)=>{if(!calm&&el&&el.animate)el.animate(k,{duration:ms,easing:'cubic-bezier(.2,.8,.2,1)'})};
 const seen=(el,fn,o)=>new IntersectionObserver(e=>fn(e[e.length-1].isIntersecting),o).observe(el);
 
 /* ---------- pembuka ---------- */
@@ -97,7 +99,7 @@ const STEP=()=>Math.min(230,innerWidth*.46);
 const paint=()=>{const st=STEP();$$('#wheel a').forEach((a,i)=>{const d=near(i,pos),n=Math.abs(d);a.style.setProperty('--d',d);a.style.setProperty('--n',n);a.style.zIndex=20-Math.round(n*4);a.style.visibility=n>2.3?'hidden':'visible';a.tabIndex=n<.5?0:-1;a.classList.toggle('mid',n<.35)});
  $$('#names b').forEach((b,i)=>{const d=near(i,pos);b.style.transform=`translateX(calc(${d*st}px - 50%))`;b.style.opacity=clamp(Math.min(Math.abs(d)*1.6-.3,1.25-Math.abs(d)*.35),0,1);b.classList.toggle('on',Math.abs(d)<.5)});
  $('#ticks').style.backgroundPositionX=`${rail.clientWidth/2-1-pos*st%(st/12)}px`;$('#ticks').style.backgroundSize=`${st/12}px 100%`;
- const c=((Math.round(pos)%N)+N)%N;if(c!==cur5){cur5=c;filmInfo()}};
+ const c=((Math.round(pos)%N)+N)%N;if(c!==cur5){cur5=c;filmInfo();nudge($('#rail>i'),[{transform:'scaleY(1.7)'},{transform:'none'}])}};
 const run=()=>{if(grab===null){const d=goal-pos;if(Math.abs(d)<.0015){pos=goal;paint();spin=0;return}pos+=d*(calm?1:.085)}paint();spin=requestAnimationFrame(run)};
 const roll5=g=>{goal=g;if(!spin)spin=requestAnimationFrame(run)};
 const down=per=>e=>{if(e.button)return;grab={x:e.clientX,p:pos,per:per(),v:0,lx:e.clientX,lt:e.timeStamp};moved=0;goal=pos;if(!spin)spin=requestAnimationFrame(run)};
@@ -117,19 +119,20 @@ $('#filminfo').onclick=e=>{if(e.target.closest('a'))auto=true};
 const MOOD=[['happy',['Happy','Senang'],'#fccb1d'],['angry',['Angry','Marah'],'#e2638a'],['sad',['Sad','Sedih'],'#6aa5d8'],['anxious',['Anxious','Cemas'],'#f08a35'],['grateful',['Grateful','Bersyukur'],'#2fd3a6']];let mood=0,half=0,verse=1,jarOn=false,wait=0;
 const setMark=(m,v,first)=>{verse=(v+4)%5+1;mood=m;const src=`img/jar-${MOOD[m][0]}-${verse}.jpg`;if(first)$('#mark .a').src=src;else{const im=$(++half%2?'#mark .b':'#mark .a');im.src=src;$('#mark').style.setProperty('--r',half)}moods();wait=0};
 const moods=()=>{$('#moods').innerHTML=MOOD.map((m,i)=>`<button style="--c:${m[2]}" data-i="${i}" aria-pressed="${i===mood}">${T(m[1])}</button>`).join('');$('#verse').textContent=`${verse} / 5`;$('#mark').setAttribute('aria-label',tr('Next verse','Ayat berikutnya'));$('.turn [data-v="-1"]').setAttribute('aria-label',tr('Previous verse','Ayat sebelumnya'));$('.turn [data-v="1"]').setAttribute('aria-label',tr('Next verse','Ayat berikutnya'))};
-$('#moods').onclick=e=>{const b=e.target.closest('button');if(b){setMark(+b.dataset.i,1);$(`#moods [data-i="${mood}"]`).focus({preventScroll:true})}};
-$('#mark').onclick=()=>setMark(mood,verse+1);$$('.turn .arrow').forEach(b=>b.onclick=()=>setMark(mood,verse+ +b.dataset.v));
+$('#moods').onclick=e=>{const b=e.target.closest('button');if(b){setMark(+b.dataset.i,1);const m=$(`#moods [data-i="${mood}"]`);m.focus({preventScroll:true});nudge(m,[{transform:'scale(.9)'},{transform:'scale(1.08)'},{transform:'none'}])}};
+$('#mark').onclick=()=>setMark(mood,verse+1);$$('.turn .arrow').forEach(b=>b.onclick=()=>{setMark(mood,verse+ +b.dataset.v);nudge(b,[{transform:'none'},{transform:`translateX(${b.dataset.v*7}px)`},{transform:'none'}],350)});
 seen($('#mark'),on=>jarOn=on,{threshold:.6});setInterval(()=>{if(jarOn&&!calm&&!document.hidden&&!$('.turn').matches(':hover')&&++wait>=5)setMark(mood,verse+1)},1000);
 const tilt=(el,d)=>{if(!fine||calm)return;el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();el.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*d+'deg');el.style.setProperty('--rx',-((e.clientY-r.top)/r.height-.5)*d*.6+'deg')});el.addEventListener('pointerleave',()=>{el.style.setProperty('--ry','0deg');el.style.setProperty('--rx','0deg')})};tilt($('#mark'),30);
 
 /* ---------- tentang ---------- */
 const face=$('#face');face.addEventListener('pointermove',e=>{const r=face.getBoundingClientRect();face.style.setProperty('--x',e.clientX-r.left+'px');face.style.setProperty('--y',e.clientY-r.top+'px');face.classList.add('on')});face.addEventListener('pointerleave',()=>face.classList.remove('on'));
 if(!fine)seen(face,on=>face.classList.toggle('on',on),{threshold:.5});
-const cv=()=>{const list=a=>a.map(([t,at,d,pt])=>`<li><div><b>${T(t).split('|').join('<br>')}</b><span>${at}</span></div><time>${T(d)}</time>${pt.length?`<ul>${pt.map(x=>`<li>${T(x)}</li>`).join('')}</ul>`:''}</li>`).join(''),sec=(h,b,c='')=>`<section class="cvs ${c}"><h3>${T(h)}</h3><div>${b}</div></section>`;
+let counted=false;const cv=()=>{const list=a=>a.map(([t,at,d,pt])=>`<li><div><b>${T(t).split('|').join('<br>')}</b><span>${at}</span></div><time>${T(d)}</time>${pt.length?`<ul>${pt.map(x=>`<li>${T(x)}</li>`).join('')}</ul>`:''}</li>`).join(''),sec=(h,b,c='')=>`<section class="cvs ${c}"><h3>${T(h)}</h3><div>${b}</div></section>`;
  $('#cv').innerHTML=sec(['Education','Pendidikan'],`<ul class="cvl">${list(EDU)}</ul>`)+sec(['Work Experience','Pengalaman Kerja'],`<ul class="cvl">${list(JOBS)}</ul>`)+sec(['Organizational Experience','Pengalaman Organisasi'],`<ul class="cvl">${list(ORG)}</ul>`)
  +sec(['Committee Experience','Pengalaman Kepanitiaan'],`<div class="tech"><p><strong>${TECH.length}</strong><span><b>${tr('EduTech Team','Tim EduTech')}</b>${tr('Events at UPH College where I was part of the Educational Technology team','Acara UPH College tempat saya menjadi bagian dari tim Educational Technology')}</span></p><ol>${TECH.map(t=>`<li>${t[0]}<time>${t[1]}</time></li>`).join('')}</ol></div><ul class="pairs">${OTHERROLE.map(o=>`<li><b>${T(o[0])}</b><span>${teal(o[1])}</span></li>`).join('')}</ul>`,'hi')
  +sec(['Awards','Prestasi'],`<ul class="won">${WON.map(w=>`<li><b>${T(w[0])}</b><span>${w[1]}</span>${w[2]?`<em>${w[2]}</em>`:''}</li>`).join('')}</ul><h4>${tr('Also competed in','Juga mengikuti')}</h4><ul class="pairs">${JOINED.map(o=>`<li><b>${o[1]}</b><span>${o[0]==='Photography'?tr('Photography','Fotografi'):tr('Short film','Film pendek')}</span></li>`).join('')}</ul>`)
- +sec(['Skills','Keterampilan'],`<div class="trio"><div><h4>Software</h4>${SKILL.join('<br>')}</div><div><h4>${tr('Equipment','Peralatan')}</h4>${KIT.join('<br>')}</div><div><h4>${tr('Languages','Bahasa')}</h4>${tr('Indonesian<br>English','Indonesia<br>Inggris')}</div></div>`)};
+ +sec(['Skills','Keterampilan'],`<div class="trio"><div><h4>Software</h4>${SKILL.join('<br>')}</div><div><h4>${tr('Equipment','Peralatan')}</h4>${KIT.join('<br>')}</div><div><h4>${tr('Languages','Bahasa')}</h4>${tr('Indonesian<br>English','Indonesia<br>Inggris')}</div></div>`);
+ const big=$('.tech strong');seen(big,on=>{if(on&&!counted){counted=true;count(big)}},{threshold:.6})};
 
 /* ---------- kontak: satu paragraf yang diisi ---------- */
 const CRAFT=[['photography','fotografi'],['videography','videografi'],['video editing','editing video'],['short film','film pendek'],['design','desain']];
@@ -150,14 +153,15 @@ const openCal=()=>{const b=$('#fd'),lo=besok(),d=b.value?day(b.value):lo;calAt=n
  cal.scrollIntoView({block:'nearest'});(cal.querySelector('[aria-pressed=true]')||cal.querySelector('[data-d]:not([disabled])'))?.focus({preventScroll:true})};
 const closeCal=back=>{if(cal.hidden)return;cal.hidden=true;$('#fd').setAttribute('aria-expanded','false');back&&$('#fd').focus({preventScroll:true})};
 $('#ask').addEventListener('click',e=>{if(e.target.closest('#fd'))cal.hidden?openCal():closeCal()});
-cal.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d){$('#fd').value=b.dataset.d;dateText();return closeCal(true)}const g=b.dataset.go;calAt.setMonth(calAt.getMonth()+ +g);drawCal();const n=cal.querySelector(`[data-go="${g}"]`);(n.disabled?cal.querySelector('[data-go="1"]'):n).focus({preventScroll:true})});
+cal.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d){$('#fd').value=b.dataset.d;dateText();closeCal(true);return nudge($('#fd'),[{opacity:0},{opacity:1}])}const g=b.dataset.go;calAt.setMonth(calAt.getMonth()+ +g);drawCal();const n=cal.querySelector(`[data-go="${g}"]`);(n.disabled?cal.querySelector('[data-go="1"]'):n).focus({preventScroll:true})});
 cal.addEventListener('keydown',e=>{const k={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key],b=e.target.closest('[data-d]');if(!k||!b)return;e.preventDefault();const d=day(b.dataset.d);d.setDate(d.getDate()+k);if(d<besok())return;if(d.getMonth()!==calAt.getMonth()){calAt=new Date(d.getFullYear(),d.getMonth(),1);drawCal()}cal.querySelector(`[data-d="${iso(d)}"]`).focus()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeCal(true)});document.addEventListener('pointerdown',e=>{if(!e.target.closest('#cal,#fd'))closeCal()});document.addEventListener('focusin',e=>{if(!e.target.closest('#cal,#fd'))closeCal()});addEventListener('resize',()=>closeCal());addEventListener('hashchange',()=>closeCal());
 const fit=()=>{['fn','fe'].forEach(k=>{const e=$('#'+k);e.style.width=Math.max(e.value.length,e.placeholder.length)+1.5+'ch'});const s=$('#fw');s.style.width=T(CRAFT[s.selectedIndex]).length+2.6+'ch'};$('#ask').addEventListener('input',fit);
 let ti=0,tc=0;setInterval(()=>{const f=$('#fm');if(!f||f.value||document.activeElement===f){if(f)f.placeholder='';return}const s=IDEAS[L][ti%3];if(calm){f.placeholder=s;return}tc++;if(tc>s.length+34){tc=0;ti++}f.placeholder=s.slice(0,tc)+(tc<s.length?'|':'')},55);
 $('#ask').onsubmit=e=>{e.preventDefault();if($('#fd').value&&day($('#fd').value)<besok()){dateText();return openCal()}const v=s=>$(s).value.trim(),d=v('#fd')?nice(v('#fd')):'',ev=v('#fe');
  const plan=ev||d?tr(` I'm planning ${ev||'something'}${d?` around ${d}`:''} and I'd love to have you on board.`,` Aku sedang merencanakan ${ev||'sesuatu'}${d?` sekitar tanggal ${d}`:''} dan ingin mengajak kamu bekerja sama.`):'';
- const m=tr(`Hi Aivel, my name is ${v('#fn')} and I'm interested in your ${v('#fw')} work.`,`Halo Aivel, namaku ${v('#fn')} dan aku tertarik dengan karya ${v('#fw')} kamu.`)+plan+(v('#fm')?'\n\n'+v('#fm'):'');window.open('https://wa.me/6287789517625?text='+encodeURIComponent(m),'_blank','noopener');note('Kirim form WhatsApp: '+CRAFT[$('#fw').selectedIndex][1])};
+ const m=tr(`Hi Aivel, my name is ${v('#fn')} and I'm interested in your ${v('#fw')} work.`,`Halo Aivel, namaku ${v('#fn')} dan aku tertarik dengan karya ${v('#fw')} kamu.`)+plan+(v('#fm')?'\n\n'+v('#fm'):'');window.open('https://wa.me/6287789517625?text='+encodeURIComponent(m),'_blank','noopener');note('Kirim form WhatsApp: '+CRAFT[$('#fw').selectedIndex][1]);
+ const b=$('#ask .btn');b.textContent=tr('Opening WhatsApp...','Membuka WhatsApp...');setTimeout(()=>b.textContent=tr('Send on WhatsApp','Kirim lewat WhatsApp'),2500)};
 
 /* ---------- statistik (Umami, tanpa cookie). Nama dan pesan dari form tidak pernah dikirim ---------- */
 const later=[],told=new Set,send=f=>{if(window.umami)f();else if(later.length<40)later.push(f)},note=n=>send(()=>umami.track(n)),once=n=>{if(!told.has(n)){told.add(n);note(n)}};
@@ -203,7 +207,7 @@ $('#back').onclick=()=>{if(leaving)return;if(depth>0){leaving=true;setTimeout(()
 
 /* foto besar */
 const box=$('#box');let bi=0,bl=[],bc=null;const openBox=(id,i,list)=>{bl=list||DIM[id].map(x=>x[0]);bc=cur&&cur.id===id&&cur.cap;show(i)};
-const show=i=>{bi=(i+bl.length)%bl.length;const g=$('#box img');g.src=`img/${bl[bi]}.jpg`;g.alt=bc?bc[bi].t:'';$('#box p').textContent=bc?bc[bi].t:bl.length>1?`${bi+1} / ${bl.length}`:'';$$('#box .pv,#box .nx').forEach(b=>b.hidden=bl.length<2);if(!box.open)box.showModal()};
+const show=i=>{const way=box.open?Math.sign(i-bi):0;bi=(i+bl.length)%bl.length;const g=$('#box img');g.src=`img/${bl[bi]}.jpg`;g.decode().then(()=>nudge(g,[{opacity:0,transform:way?`translateX(${way*46}px)`:'scale(.95)'},{opacity:1,transform:'none'}]),()=>{});g.alt=bc?bc[bi].t:'';$('#box p').textContent=bc?bc[bi].t:bl.length>1?`${bi+1} / ${bl.length}`:'';$$('#box .pv,#box .nx').forEach(b=>b.hidden=bl.length<2);if(!box.open)box.showModal()};
 $('#box .pv').onclick=()=>show(bi-1);$('#box .nx').onclick=()=>show(bi+1);$('#box .cl').onclick=()=>box.close();box.onclick=e=>{if(e.target===box)box.close()};box.onkeydown=e=>{if(e.key==='ArrowRight')show(bi+1);if(e.key==='ArrowLeft')show(bi-1)};
 let bx=0;box.onpointerdown=e=>bx=e.clientX;box.onpointerup=e=>{const d=e.clientX-bx;if(Math.abs(d)>60)show(bi-Math.sign(d))};
 
@@ -214,11 +218,23 @@ const words=()=>{document.documentElement.lang=tr('en','id');$$('[data-id]').for
  $('#editlist').innerHTML=EDIT.map((v,i)=>`<li><a href="#/${v.id}" data-i="${i}"><b>${teal(T(v.t))}</b><span>${T(v.at)}</span></a></li>`).join('');const k=Math.max(ed,0);ed=-1;edit(k);
  $('#posters').innerHTML=DESIGN.map(d=>`<a href="#/${d.id}">${pic(d.img)}<b>${T(d.t)}</b><span>${tr('Film poster','Poster film')}</span></a>`).join('');$$('#posters a').forEach(a=>tilt(a,12));moods();
  $('#names2').innerHTML=TOGETHER.map(c=>`<li>${c}</li>`).join('');cv();form();if(cur)drawPage()};
-$('#lang').onclick=e=>{const b=e.target.closest('button');if(!b||+b.dataset.l===L)return;L=+b.dataset.l;words();note('Ganti bahasa: '+(L?'Indonesia':'Inggris'));try{localStorage.lang=L}catch(e){}};
+$('#lang').onclick=e=>{const b=e.target.closest('button');if(!b||+b.dataset.l===L)return;L=+b.dataset.l;words();nudge($(cur?'#page':'#site'),[{opacity:.15},{opacity:1}],500);note('Ganti bahasa: '+(L?'Indonesia':'Inggris'));try{localStorage.lang=L}catch(e){}};
 try{L=+localStorage.lang||0}catch(e){}
 paint();words();setMark(0,1,true);addEventListener('resize',()=>{paint();grow()});
 const navs=$$('#top nav a:not(.homelink)'),spy=()=>{const y=innerHeight*.45,c=$('#contact').getBoundingClientRect().top<y?'contact':$('#about').getBoundingClientRect().top<y?'about':$('#work').getBoundingClientRect().top<y?'work':'';navs.forEach(a=>a.classList.toggle('on',!cur&&a.hash==='#'+c))};addEventListener('scroll',()=>requestAnimationFrame(spy),{passive:true});
 
 /* ---------- kembali ke atas: baru muncul setelah lewat sekitar satu layar ---------- */
-const up=$('#up'),lift=()=>{const on=scrollY>innerHeight*1.1;up.classList.toggle('on',on);up.inert=!on};addEventListener('scroll',lift,{passive:true});addEventListener('resize',lift);
+const up=$('#up'),lift=()=>{const on=scrollY>innerHeight*1.1;up.classList.toggle('on',on);up.inert=!on;up.style.setProperty('--p',clamp(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight),0,1))};addEventListener('scroll',lift,{passive:true});addEventListener('resize',lift);
 up.onclick=()=>{scrollTo({top:0});(cur?$('#page'):$('#top .logo')).focus({preventScroll:true})};lift();
+
+/* ---------- gerakan kecil ---------- */
+document.addEventListener('touchstart',()=>{},{passive:true}); /* iPhone baru menampilkan efek tekan kalau ini ada */
+/* tombol sedikit tertarik ke arah kursor */
+if(fine&&!calm){let near5=null;document.addEventListener('pointermove',e=>{const b=e.target.closest?.('.btn');if(near5&&near5!==b)near5.style.translate='';near5=b;if(b){const r=b.getBoundingClientRect();b.style.translate=`${clamp((e.clientX-r.left-r.width/2)*.12,-8,8)}px ${clamp((e.clientY-r.top-r.height/2)*.2,-5,5)}px`}})}
+/* angka menghitung naik saat pertama kali terlihat */
+const count=el=>{const n=+el.textContent,t0=performance.now();if(calm||!n)return;const f=t=>{const k=clamp((t-t0)/900,0,1);el.textContent=Math.round(n*(1-(1-k)**3));if(k<1)requestAnimationFrame(f)};el.textContent=0;requestAnimationFrame(f)};
+const countOnce=(q,all)=>{let done=false;seen($(q),on=>{if(on&&!done){done=true;$$(all).forEach(count)}},{threshold:.2})};countOnce('#want','#want i');
+/* garis di daftar editing berjalan mengikuti video yang sedang diputar */
+$$('#screen video').forEach((v,i)=>v.addEventListener('timeupdate',()=>{if(i===ed&&v.duration)$$('#editlist a')[i].style.setProperty('--p',v.currentTime/v.duration)}));
+/* nama belum diisi: kolomnya menggeleng pelan */
+$('#ask').addEventListener('invalid',e=>nudge(e.target,[0,-7,6,-4,2,0].map(x=>({transform:`translateX(${x}px)`})),420),true);
